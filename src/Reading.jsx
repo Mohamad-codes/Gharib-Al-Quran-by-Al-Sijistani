@@ -123,7 +123,7 @@ function LargePage({page,focus,size,anchor,...actions}){
     };
     move();
     document.fonts.ready.then(move);
-  },[page,focus,actions.script]);
+  },[page,focus,actions.script,actions.isCurrent]);
   return <article ref={scroll} className="large-page" aria-label={'Mushaf page '+page.number}
     style={{'--reading':size+'px'}} lang="ar" dir="rtl">
     {blocks.map((row,i)=>row.title?
@@ -144,7 +144,7 @@ export function Ayahs({page,focus,size,anchor,...actions}) {
     const scroller=el.current;
     const current=(focus || anchor!==page.verses[0].key) && scroller.querySelector('[data-verse="'+anchor+'"]');
     scroller.scrollTop=current?current.offsetTop-8:0;
-  },[page,focus]);
+  },[page,focus,actions.isCurrent]);
   return <article className="ayah-scroll" ref={el} aria-label="Ayahs" style={{'--reading':size+'px'}}>
     {page.verses.map(v=><React.Fragment key={v.key}>
       {v.a===1&&<div className="ayah-title">

@@ -75,8 +75,11 @@ function restoreReading(saved={}){
 const DEFAULT_SIZE=30, MIN_SIZE=18, MAX_SIZE=48;
 const validSize=n=>Number.isInteger(n)&&n>=MIN_SIZE&&n<=MAX_SIZE?n:DEFAULT_SIZE;
 // A rightward drag turns the leaf toward the right and reveals the next page.
-function swipeStep(dx,dy){
-  return Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy)?Math.sign(dx):0;
+function swipeStep(dx,dy,width=320,elapsed=Infinity){
+  const distance=Math.abs(dx);
+  const threshold=Math.max(55,Math.min(110,width*.19));
+  const flick=distance>=32 && elapsed>0 && distance/elapsed>=.5;
+  return distance>1.4*Math.abs(dy) && (distance>=threshold||flick)?Math.sign(dx):0;
 }
 module.exports={getEdition,restoreReading,startOfPage,years,meanings,chapters,entries,
   DEFAULT_SIZE,MIN_SIZE,MAX_SIZE,validSize,swipeStep};

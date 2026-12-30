@@ -60,7 +60,21 @@ nav{justify-content:center;gap:5px}
 
 main{width:100%;height:0;flex:1 1 0;min-height:0;position:relative;background:var(--paper)}
 .stage,.leaf{width:100%;height:100%;min-height:0;position:relative}
-.stage{touch-action:pan-y pinch-zoom}
+/* Three pre-fitted leaves in physical RTL order, with the current one centered.
+   Keep the paper continuous across the space between leaves. */
+.pager{position:absolute;inset:0;overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom}
+.page-strip{
+  display:grid;width:100%;height:100%;grid-template-columns:repeat(3,100%);grid-template-rows:100%;
+  justify-content:center;column-gap:clamp(14px,4vw,24px);direction:ltr;
+}
+.page-strip[data-moving]{will-change:transform}
+.page-frame{grid-row:1;grid-column:2;min-height:0;min-width:0;display:flex;flex-direction:column}
+.page-frame[data-position=next]{grid-column:1}
+.page-frame[data-position=previous]{grid-column:3}
+.page-frame[aria-hidden=true]{pointer-events:none}
+.stage{flex:1 1 0}
+.pager .large-page,.pager .ayah-scroll{touch-action:pan-y pinch-zoom}
+@media (pointer:fine){.pager{-webkit-user-select:none;user-select:none}}
 .toast{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);color:var(--cream);background:var(--bar);border-radius:30px;padding:8px 18px;font-size:13px;white-space:nowrap;pointer-events:none;z-index:2}
 .leaf{display:flex;align-items:center;justify-content:center;container-type:size;padding:8px clamp(11px,4.4vw,36px) 7px}
 .immersive .leaf{padding-block:3px}
@@ -80,7 +94,6 @@ main{width:100%;height:0;flex:1 1 0;min-height:0;position:relative;background:va
 .line :is(.plain,.pause,.word){top:var(--step)}
 .word{font:inherit;line-height:1.55;color:var(--hilite);margin:0;isolation:isolate}
 .word:before{position:absolute;content:'';inset:calc(.08em - var(--step)) -.038em calc(.08em + var(--step));border-radius:.16em;background:var(--high);z-index:-1;transition:background .16s}
-.word.active:before,.word:active:before{background:var(--hover);outline:1px solid var(--accent)}
 .seal{width:.9em;height:1.21em;position:relative;display:inline-grid;flex-shrink:0;place-items:center;align-self:center;vertical-align:middle;line-height:1;direction:ltr}
 .seal svg,.woodcut,.title-ink{position:absolute;inset:0;color:var(--gold);width:100%;height:100%;display:block;overflow:visible}
 .seal .seal-number{width:69%;height:29%;margin:auto;color:var(--text)}
@@ -146,7 +159,6 @@ h3{font-size:16px;margin:20px 0 8px}
 .glossary .surah-ar{font-size:23px;text-align:right;line-height:1.85}
 
 @media (hover:hover) {
-  .word:hover:before{background:var(--hover);outline:1px solid var(--accent)}
   .sheet .icon-btn:hover,.result:hover{background:var(--soft);color:var(--accent)}
   .source:hover,.textlink:hover{color:var(--hilite)}
   .tools button:hover,.turn:not(:disabled):hover,.wordlist:hover,.switch button[aria-pressed=false]:hover{background:#fff1d819}
@@ -232,13 +244,13 @@ main{background:transparent}
 .reader[data-script=Madina] .basmala{font-size:min(3.28cqh,6.37cqw)}
 .reader[data-script=Madina] .opening .basmala{font-size:min(5.5cqh,8.05cqw)}
 .reader[data-script=Madina] .ayah-title .basmala{font-size:min(32px,6.8cqw)}
+/* Word styling depends only on the chosen hint, never on toolbar visibility. */
 .reader[data-hint=ink] .word{color:var(--gloss)}
-.reader[data-hint=ink]:not(.immersive) .word:not(.active):not(:active):before{background:color-mix(in srgb,var(--high) 52%,transparent)}
 .reader[data-hint=touch] .word{color:var(--text)}
 .reader:not([data-hint=amber]) .word:not(.active):not(:active):before{background:transparent}
 .reader .word.active:before,.reader .word:active:before{background:var(--hover);outline:1px solid var(--accent)}
 @media(hover:hover){
-  .reader[data-hint] .word:not(.active):not(:active):hover:before{background:var(--high)}
+  .reader[data-hint] .word:not(.active):not(:active):hover:before{background:var(--high);outline:1px solid var(--accent)}
   .running-head button:hover{color:var(--accent)}
 }
 .options .setting-title{color:var(--muted);font:650 12px/1.3 "DM Sans",sans-serif;letter-spacing:1px;text-transform:uppercase;margin:19px 0 11px}

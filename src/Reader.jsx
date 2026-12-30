@@ -1,9 +1,10 @@
 'use dom';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { fontFace, scripts, papers, highlights, pick, juzNames } from './Appearance';
 import { Icon, PageBadge } from './Art';
 import { Leaf, Ayahs } from './Reading';
-const {getEdition,restoreReading,startOfPage,chapters,validSize,swipeStep}=require('./editions');
+import { Pager } from './Pager';
+const {getEdition,restoreReading,startOfPage,chapters,validSize,DEFAULT_SIZE}=require('./editions');
 import { Dialog, Jump, Options, Bookmarks, WordList, Definition } from './Panels';
 import './reader.css';
 
@@ -11,6 +12,45 @@ const {validLevel}=require('./tashkeel');
 const {eastern,starts}=require('./indexQuran');
 const names={juz:'Choose a juz',jump:'Go to',settings:'Reading settings',saved:'Bookmarks',meaning:'Word meaning',words:'Word meanings'};
 const valid=n=>Number.isInteger(n)&&n>=1&&n<=604;
+
+function pageInfo(quran,page,focus){
+  const first=page.verses[0].s, last=page.verses.at(-1).s;
+  const current=focus?quran.byKey[focus].s:first;
+  const title=chapters[current-1][0];
+  const multiple=first!==last&&!focus;
+  const toolbarTitle=multiple?title+' – '+chapters[last-1][0]:title;
+  return {first,last,current,title,multiple,toolbarTitle};
+}
+
+// The folio and running titles travel with the text in full screen.
+const Sheet=React.memo(function Sheet({quran,page,focus,immersive,setDialog,readingOnly,mode,...props}) {
+  const {current,toolbarTitle}=pageInfo(quran,page,focus);
+  const number=page.number;
+  const actions={...props,page,focus};
+  const stageClick=e=>{
+    if(e.target.closest('button') || window.getSelection?.()?.toString())return;
+    readingOnly(!immersive);
+  };
+  return <>
+    {immersive&&<div className="running-head">
+      <button lang="ar" dir="rtl" aria-label={'Choose surah, '+toolbarTitle} onClick={()=>setDialog('jump')}>{chapters[current-1][1]}</button>
+      <button lang="ar" dir="rtl" aria-label={'Juz '+page.juz} onClick={()=>setDialog('juz')}>الجزء {juzNames[page.juz-1]}</button>
+    </div>}
+    <div className="stage" onClick={stageClick}>
+      {mode==='Mushaf'?<Leaf {...actions}/>:<Ayahs {...actions}/>}
+    </div>
+    {immersive&&<div className={'folio'+(number%2?' odd':'')}>
+      <button className="folio-page" aria-label={'Jump to page, page '+number+' of 604'} onClick={()=>setDialog('jump')}>
+        <PageBadge label={eastern(number)} flip={!!(number%2)}/>
+      </button>
+      <button className="reveal" aria-label="Show reading controls" title="Show reading controls" onClick={()=>readingOnly(false)}>
+        <svg viewBox="0 0 36 16" width="28" height="14" aria-hidden="true" fill="currentColor">
+          {[8,18,28].map(x=><circle key={x} cx={x} cy="8" r="2"/>)}
+        </svg>
+      </button>
+    </div>}
+  </>;
+});
 
 export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onImmersive}) {
   const [prefs,setPrefs]=useState(()=>({
@@ -33,14 +73,12 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
   const counts=quran.counts;
   const dark=paper==='night';
   const page=quran.data[number-1], saved=marks.some(k=>quran.byKey[k].number===number);
-  const first=page.verses[0].s, last=page.verses.at(-1).s;
-  const current=focus?quran.byKey[focus].s:first;
-  const title=chapters[current-1][0];
+  const {first,last,current,title,multiple,toolbarTitle}=pageInfo(quran,page,focus);
   const change=patch=>setPrefs(p=>({...p,...patch}));
   // In a scrolling view the first visible ayah may be far below the page start.
   // Prefer an explicitly selected verse while it is still visible.
   const visibleVerse=()=>{
-    const root=document.querySelector('.stage .large-page,.stage .ayah-scroll');
+    const root=document.querySelector('[data-position=current] :is(.large-page,.ayah-scroll)');
     if(!root || root.scrollTop<1)return prefs.anchor;
     const frame=root.getBoundingClientRect();
     let top;
@@ -65,8 +103,6 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
     if(focus && focus!==prefs.anchor)setFocus(null);
     change({edition:year,number:dest.byKey[prefs.anchor].number});
   };
-  const swipe=useRef(null);
-  const lastTouch=useRef(0);
   const close=()=>{setDialog('');setItem(null);};
   const go=(n,key=null,other=null)=>{
     if(!valid(n))return;
@@ -74,7 +110,7 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
     change({number:n,anchor:key||startOfPage(quran,n)});
     if(other)open(other); else close();
   };
-  const open=entry=>{setItem(entry);setDialog('meaning');};
+  const open=useCallback(entry=>{setItem(entry);setDialog('meaning');},[]);
   const toggle=()=>{
     if(saved){
       const onPage=marks.filter(k=>quran.byKey[k].number===number);
@@ -95,13 +131,13 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
     document.addEventListener('fullscreenchange',sync);
     return ()=>document.removeEventListener('fullscreenchange',sync);
   },[]);
-  const readingOnly=(next)=>{
+  const readingOnly=useCallback(next=>{
     setNotice('');
     if(next && !onImmersive && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(()=>{});
     } else if(!next && document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     setImmersive(next);
-  };
+  },[onImmersive]);
   useEffect(()=>{
     if(!notice)return;
     const id=setTimeout(()=>setNotice(''),2100);
@@ -119,19 +155,6 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
     document.addEventListener('keydown',keys);
     return ()=>document.removeEventListener('keydown',keys);
   },[number,dialog,immersive,edition]);
-  const actions={page,anchor:prefs.anchor,focus,open,active:item,show:true,script,size};
-  const onTouchEnd=e=>{
-    const start=swipe.current,t=e.changedTouches[0];swipe.current=null;
-    if(!start||!t)return;
-    const dx=t.clientX-start.clientX, dy=t.clientY-start.clientY;
-    if(Math.abs(dx)>12 || Math.abs(dy)>12)lastTouch.current=Date.now();
-    const step=swipeStep(dx,dy);
-    if(step)go(number+step);
-  };
-  const stageClick=e=>{
-    if(e.target.closest('button') || window.getSelection?.()?.toString() || Date.now()-lastTouch.current<300)return;
-    readingOnly(!immersive);
-  };
   const setView=label=>{
     if(mode===label)return;
     setMode(label);
@@ -142,15 +165,9 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
     setSeeking(null);
     if(n!==number)go(n);
   };
-  const multiple=first!==last&&!focus;
-  const toolbarTitle=multiple?title+' – '+chapters[last-1][0]:title;
   return <div className={'reader'+(dark?' dark':'')+(immersive?' immersive':'')}
     data-edition={edition} data-size={size} data-script={script} data-paper={paper} data-hint={hint} style={{'--script':script,'--paper':papers.find(x=>x[0]===paper)[2]}}>
     <style>{fontFace}</style>
-    {immersive&&<div className="running-head">
-      <button lang="ar" dir="rtl" aria-label={'Choose surah, '+toolbarTitle} onClick={()=>setDialog('jump')}>{chapters[current-1][1]}</button>
-      <button lang="ar" dir="rtl" aria-label={'Juz '+page.juz} onClick={()=>setDialog('juz')}>الجزء {juzNames[page.juz-1]}</button>
-    </div>}
     {!immersive&&<header>
       <div className="top">
         <div className="tools">
@@ -171,26 +188,15 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
       </div>
     </header>}
     <main>
-      <div className="stage" key={mode+edition+number} onClick={stageClick}
-        onClickCapture={e=>{if(Date.now()-lastTouch.current<300){e.preventDefault();e.stopPropagation();}}}
-        onTouchStart={e=>{swipe.current=e.touches.length===1?e.touches[0]:null;}}
-        onTouchCancel={()=>{swipe.current=null;}}
-        onTouchEnd={onTouchEnd}>
-        {mode==='Mushaf'?<Leaf {...actions}/>:<Ayahs {...actions}/>}
-      </div>
-
+      <Pager key={mode+edition} number={number} total={quran.data.length} blocked={!!dialog} onTurn={go}>
+        {(n,isCurrent)=><Sheet quran={quran} page={quran.data[n-1]} mode={mode}
+          immersive={immersive} setDialog={setDialog} readingOnly={readingOnly}
+          anchor={isCurrent?prefs.anchor:startOfPage(quran,n)} focus={isCurrent?focus:null}
+          isCurrent={mode==='Ayah'||size>DEFAULT_SIZE?isCurrent:undefined}
+          open={open} active={isCurrent?item:null} show script={script} size={size}/>}
+      </Pager>
       {notice&&<div className="toast" role="status">{notice}</div>}
     </main>
-    {immersive&&<div className={'folio'+(number%2?' odd':'')}>
-      <button className="folio-page" aria-label={'Jump to page, page '+number+' of 604'} onClick={()=>setDialog('jump')}>
-        <PageBadge label={eastern(number)} flip={!!(number%2)}/>
-      </button>
-      <button className="reveal" aria-label="Show reading controls" title="Show reading controls" onClick={()=>readingOnly(false)}>
-        <svg viewBox="0 0 36 16" width="28" height="14" aria-hidden="true" fill="currentColor">
-          {[8,18,28].map(x=><circle key={x} cx={x} cy="8" r="2"/>)}
-        </svg>
-      </button>
-    </div>}
     {!immersive&&<footer>
       <div className="seek">
         <input type="range" dir="rtl" min="1" max="604" aria-label="Page slider" value={seeking??number}
