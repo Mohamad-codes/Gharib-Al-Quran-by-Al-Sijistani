@@ -1,4 +1,4 @@
-Bayān • Data and typography
+غريب القرآن للسجستاني • Data and typography
 
 Quran text and line breaks from Quran.com, via
 https://github.com/blueheron786/line-by-line-quran/blob/main/pages.json
