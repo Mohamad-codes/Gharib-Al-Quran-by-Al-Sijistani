@@ -1,0 +1,63 @@
+Bayān • Data and typography
+
+Quran text and line breaks from Quran.com, via
+https://github.com/blueheron786/line-by-line-quran/blob/main/pages.json
+Surah names and counts via quran/quran.com-frontend-next (data/chapters/en.json)
+and semarketir/quranjson (source/surah.json).
+
+Madinah Hafs print layouts
+https://github.com/ali-ghamdan/quran-image-creator
+https://github.com/ali-ghamdan/quran-data-resources/tree/master/databases/layouts
+Original layout file names and Git blob IDs
+madinah-1405.json  770c4d3c4760de2a5b35a25f2112d9ffbf97cf69
+madinah-1422.json  c79070fa2db2f2854f8833032b80770bb1d788ae
+madinah-1439.json  b292811396256106bf47b2d5799570963748c5ac
+src/layouts.json contains derived counts per line for the existing text.
+Titles use negative surah numbers, basmalas use zero. Positive counts
+include verse markers. Pause and quarter signs do not use word positions.
+Where a placement covers two tokens, both receive its line. This occurs
+at 5:52 in all three, 37:130 in 1405 and 1422, and 15:7, 27:20 and
+36:22 in 1439. Title and basmala locations use the available heading
+metadata or the empty lines before the first ayah. No printed page
+images or edition-specific fonts were copied from the layout data.
+
+Classical text of Abu Bakr al-Sijistani, Gharib al-Quran (Nuzhat al-Qulub).
+Muhammad Adib Abd al-Wahid Jamran, ed., Dar Qutaybah, 1416 AH / 1995.
+https://shamela.ws/book/22910/5
+Selections from the supplied edition and the OpenITI electronic transcription
+https://github.com/OpenITI/0350AH/tree/master/data/0330IbnCuzayzSijistani/0330IbnCuzayzSijistani.GharibQuran
+(Shamela0022910-ara1). OpenITI corpus attribution, CC BY-NC-SA 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Transcription excerpts are selected, indexed, lightly edited and abridged, and carry the same terms.
+Quranpedia verse index cross-check via meibassam/Quran-Data-JSON
+gharib/ar/quranpedia-tafsir-27760 at dbb21dbb5c9cf0ceeb3a728590ac70dc249ed9cd.
+DigitalKhatt Madina, unmodified madina.woff2 (SIL OFL 1.1)
+https://github.com/DigitalKhatt/madinafont
+Git blob 3ac4df37639f7ffa0ff6d8621107dd554ac69717
+Kitab, unmodified fonts from https://github.com/nuqayah/kitab-font (SIL OFL 1.1)
+Kitab-Regular.ttf   a11cb42f1738849441a826d8d8f1e27b7572a849
+Kitab-SemiBold.ttf  f6525f5836742713b58b024c7136520b04a3e9b9
+Kitab-Bold.ttf      a03a13e7fa94f89c3846fce1679fabb756e987ad
+Amiri Quran and DM Sans via https://github.com/google/fonts (OFL).
+The HTML preview uses React and React DOM 18.3.1 production builds via cdnjs.
+
+MIT License for React and React DOM
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
