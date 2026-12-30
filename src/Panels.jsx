@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { scripts, papers, highlights } from './Appearance';
 import { Icon } from './Art';
 const { meanings, entries, chapters, years, MIN_SIZE, MAX_SIZE, DEFAULT_SIZE }=require('./editions');
+const {levels,explain}=require('./tashkeel');
 const {western}=require('./indexQuran');
 const trimArabic=text=>western(text).toLowerCase().replace(/[-\s'’]/g,'').replace(/[َ-ٰٟـ]/gu,'').replace(/[أإآٱ]/g,'ا');
 const details=(quran,n)=>{
@@ -81,6 +82,24 @@ function SizePicker({prefs,change,sample}) {
     <p className="size-help">{size>DEFAULT_SIZE?'Larger text wraps and scrolls within the same Mushaf page.':'At 30 or below, each Mushaf page fits on screen.'}</p>
   </section>;
 }
+const modeHelp={
+  off:'Vowel marks are hidden in explanations only.',
+  source:'Shows only marks found in the book.',
+  guided:'Adds reading aids to partial source marks.'
+};
+function Tashkeel({prefs,change,kind}){
+  const level=prefs.tashkeel;
+  const note=kind==='unmarked'?'No source marks here. Try Guided.':
+    kind==='source' && level==='guided'?'This explanation uses the book’s marks.':modeHelp[level];
+  return <section className="tashkeel">
+    <div className="vowels-head"><span>Tashkeel</span><span lang="ar" dir="rtl">التَّشْكِيل</span></div>
+    <div role="group" aria-label="Explanation tashkeel" className="vowels-level">
+      {levels.map(([value,name])=><button type="button" key={value} aria-pressed={value===level}
+        onClick={()=>change({tashkeel:value})}>{name}</button>)}
+    </div>
+    <div className="vowels-info" aria-live="polite">{note}</div>
+  </section>;
+}
 export function Options({prefs,change,onSource,quran,chooseEdition}) {
   const anchor=quran.byKey[prefs.anchor];
   return <div className="panel-scroll options">
@@ -109,10 +128,12 @@ export function Options({prefs,change,onSource,quran,chooseEdition}) {
     <div className="hint-options" role="group" aria-label="Word meanings">
       {highlights.map(([id,label])=><button key={id} aria-pressed={prefs.hint===id} onClick={()=>change({hint:id})}>{label}</button>)}
     </div>
+    <Tashkeel prefs={prefs} change={change}/>
     <h3>About Bayān</h3>
     <p>Choose the 1405, 1422 or 1439 AH Madinah page layout. Each uses the same Quran.com text, your chosen font and the same verse references. Swipe right to advance and left to go back.</p>
     <p>Tap the page to hide or restore the reading controls. Tap a word with a linked meaning for its Arabic explanation from Abū Bakr al-Sijistānī’s <i>Gharīb al-Qurʾān</i>, edited by Muḥammad Adīb ʿAbd al-Wāḥid Jamrān. Each passage links to its printed page on Shamela.</p>
     <p>The {entries.length.toLocaleString('en-US')} entries are a selection. The index combines manual checks and automated matches. Some excerpts are abridged or lightly punctuated. Check the original for the full context.</p>
+    <p>Tashkeel applies to explanations and comparisons only. Shamela shows the partial marks matched to the book’s text. Guided adds editorial marks to help with pronunciation. These additions may contain errors and have not been independently reviewed.</p>
     <button className="textlink" onClick={()=>onSource(45)}>Read the book on Shamela <Icon name="link" size={16}/></button>
   </div>;
 }
@@ -130,21 +151,23 @@ export function WordList({quran,page,select,show,enable}) {
 
 // These comparisons are explicitly linked. No lookup by spelling across the Quran.
 const comparisons=[['12:45:7','16:120:4','28:23:7','43:22:7'],['34:46:15','114:6:2'],['2:25:27','39:23:6']];
-export function Definition({quran,item,onSource,go}) {
-  const {phrase,key,page,meaning}=item;
+export function Definition({quran,item,onSource,go,prefs,change}) {
+  const {phrase,key,page}=item;
+  const rendered=explain(item,prefs.tashkeel);
   const verse=quran.byKey[key];
   const comparison=comparisons.find(group=>group.includes(key+':'+item.start));
   const others=(comparison||[]).map(id=>meanings[id]).filter(other=>other&&other!==item);
   return <div className="panel-scroll definition">
     <div className="word-title" lang="ar" dir="rtl">{phrase}</div>
     <div className="citation">{chapters[verse.s-1][0]} · {key}</div>
-    <div className="meaning" lang="ar" dir="rtl">{meaning}</div>
+    <Tashkeel prefs={prefs} change={change} kind={rendered.kind}/>
+    <div className="meaning" lang="ar" dir="rtl" aria-live="polite">{rendered.text}</div>
     <button className="source" onClick={()=>onSource(page)}>
       <Icon name="mushaf" size={23}/><span>Gharīb al-Qurʾān <small>Al-Sijistānī · p. {page} · Shamela</small></span><Icon name="link" size={18}/>
     </button>
     {item.method!=='hand'&&<p className="match-note">Automatically matched. Check the original for context.</p>}
     {others.length>0&&<><h3>In other verses</h3>
       {others.map(v=><button key={v.key} className="result glossary" onClick={()=>go(quran.byKey[v.key].number,v.key,v)}>
-        <span>{v.key}</span><span className="surah-ar" lang="ar" dir="rtl">{v.meaning}</span></button>)}</>}
+        <span>{v.key}</span><span className="surah-ar" lang="ar" dir="rtl">{explain(v,prefs.tashkeel).text}</span></button>)}</>}
   </div>;
 }

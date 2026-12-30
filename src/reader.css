@@ -128,9 +128,18 @@ h3{font-size:16px;margin:20px 0 8px}
 .option{justify-content:space-between;padding:18px 0;font-weight:550}
 .options p{font-size:14px;color:var(--muted);line-height:1.65;font-weight:450;margin:12px 0}
 .textlink{font-weight:600;padding:6px 0 10px;font-size:14px}
-.word-title{text-align:center;padding:12px 4px 2px;color:var(--accent);font-size:39px;line-height:1.85}
+.word-title{text-align:center;padding:7px 4px 13px;color:var(--accent);font-size:39px;line-height:1.85}
 .citation{text-align:center;color:var(--muted);font-size:13px}
-.definition .meaning{color:var(--text);font-size:25px;line-height:1.95;margin:18px 0 22px;padding:16px 3px 0;border-top:1px solid var(--faint)}
+.definition .meaning{color:var(--text);font-size:26px;line-height:2;margin:6px 0 19px;padding:0 3px;overflow-wrap:anywhere}
+.tashkeel{border-top:1px solid var(--faint);margin-top:16px;padding-top:9px}
+.vowels-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:650;color:var(--label);margin:0 2px 6px}
+.vowels-head [lang=ar]{font:400 19px/1.65 Kitab,Quran,serif;color:var(--accent)}
+.vowels-level{display:flex;gap:3px;padding:4px;background:var(--soft);border-radius:13px}
+.vowels-level button{flex:1;min-width:0;min-height:40px;border-radius:10px;font-size:14px;font-weight:550;color:var(--label)}
+.vowels-level button[aria-pressed=true]{color:var(--paper);background:var(--accent);font-weight:700;box-shadow:0 1px 5px #42240622}
+.vowels-info{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 2px 0}
+.definition .glossary .surah-ar{bottom:0;line-height:2;overflow-wrap:anywhere}
+@media(max-width:350px){.vowels-level button{font-size:12px}.definition .meaning{font-size:23px}}
 .source{padding:15px}
 .match-note{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}
 .glossary{justify-content:space-between;color:var(--muted);gap:10px}

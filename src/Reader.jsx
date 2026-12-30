@@ -7,6 +7,7 @@ const {getEdition,restoreReading,startOfPage,chapters,validSize,swipeStep}=requi
 import { Dialog, Jump, Options, Bookmarks, WordList, Definition } from './Panels';
 import './reader.css';
 
+const {validLevel}=require('./tashkeel');
 const {eastern,starts}=require('./indexQuran');
 const names={juz:'Choose a juz',jump:'Go to',settings:'Reading settings',saved:'Bookmarks',meaning:'Word meaning',words:'Word meanings'};
 const valid=n=>Number.isInteger(n)&&n>=1&&n<=604;
@@ -17,7 +18,8 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
     script:pick(scripts,initial.script),
     paper:pick(papers,initial.dark?'night':initial.paper),
     hint:pick(highlights,initial.hint||(initial.show===false?'touch':'ink')),
-    size:validSize(initial.size)
+    size:validSize(initial.size),
+    tashkeel:validLevel(initial.tashkeel)
   }));
   const [mode,setMode]=useState('Mushaf');
   const [immersive,setImmersive]=useState(true);
@@ -222,7 +224,7 @@ export default function Reader({initial={},dismiss=0,onSave,onSheet,onSource,onI
         </button>)}</div>}
       {dialog==='jump'&&<Jump quran={quran} go={go} current={current}/>}
       {dialog==='saved'&&<Bookmarks quran={quran} marks={marks} remove={key=>change({marks:marks.filter(k=>k!==key)})} go={go}/>}
-      {dialog==='meaning'&&<Definition quran={quran} item={item} go={go} onSource={onSource}/>}
+      {dialog==='meaning'&&<Definition quran={quran} prefs={prefs} change={change} item={item} go={go} onSource={onSource}/>}
       {dialog==='words'&&<WordList quran={quran} page={number} select={open} show={hint!=='touch'} enable={()=>change({hint:'amber'})}/>}
       {dialog==='settings'&&<Options quran={quran} chooseEdition={chooseEdition} prefs={prefs} change={change} onSource={onSource}/>}
     </Dialog>}
