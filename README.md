@@ -18,7 +18,7 @@ Open the development server from a compatible Expo Go client or development buil
 
 ## Read
 
-- On a fresh installation the app opens at Al-Fatihah. The standalone preview opens at An-Nahl, page 276. Both resume the last saved page.
+- On a fresh installation the app opens at Al-Fatihah. The offline preview also starts at Al-Fatihah. Both resume the last saved page.
 - Tap an unmarked area or the three dots to reveal the toolbars. Tap the page again to hide them. Swipe right to advance and left to go back. The next-page button and keyboard shortcut point left. The page slider starts at the right. The F key toggles reading controls.
 - Tap the Arabic title or the floral page number to open the index. Search by page, surah, or verse reference such as `12:45` or `١٢:٤٥`. Tap the juz label to choose a juz.
 - The book and list icons at bottom left switch between **Mushaf** and **Ayah**. Use the slider above them to move through the book. Tap the bookmark to save a page.
@@ -27,6 +27,20 @@ Open the development server from a compatible Expo Go client or development buil
 - Under **Reading settings**, select **1439 AH** (default), **1422 AH** or **1405 AH** for the Madinah Hafs layout. Page numbers, line breaks, the index and bookmarks follow your choice. The selected font and artwork are shared across editions. The reader renders the text digitally.
 - Use **Quran text size** to adjust the preview between 18 and 48. At 30 (default) the whole page fits the screen. The reader adjusts individual lines to fit your screen and font. Lower settings shrink the lettering. Above 30, words wrap and scroll within the same page. Ayah mode always uses the selected size directly. Tap **Reset to 30** to return to a whole page.
 - Test the editions by going to **5:77** and opening settings. The verse appears on page 120 in 1439 and 1422 and on page 121 in 1405. Page 276 also illustrates changes in where the verse numbers fall. A short landscape phone shows most fitted pages as two columns, starting at the right.
+
+## Tashkeel for explanations
+
+Tap a linked word or open **Reading settings → Word meanings**. Tashkeel affects the explanations and the **In other verses** comparisons. It never changes the Quran or the highlighted wording. Your preference is saved locally.
+
+- **Guided** is the default. Every explanation has some marks. This mode adds reading aids to selected words and phrases.
+- **Shamela** shows only marks matched to the source. Some explanations have no marks there.
+- **Off** hides the vowel marks while keeping letters such as أ, إ and آ intact.
+
+Try **1:6** to see how Guided adds marks to أرشدنا. Compare the three modes at **1:2** or the four different meanings linked from **12:45**.
+
+Vowel marks were aligned to the existing excerpts of al-Sijistānī's Gharīb al-Qurʾān in the Jamrān edition using the [Shamela text](https://shamela.ws/book/22910/5) and the [Islamic Portal 360 transcription](https://library.islamicportal360.com/en/gharib-sijistani/). The source layer only transfers marks onto matching words. We used surrounding text to match 1,572 entries and checked the remaining 39 separately. The source layer has identifiable marks in 1,242 entries. The other 369 are shown without marks in Shamela mode. Guided includes additional AI-assisted editorial readings that may contain mistakes. Neither layer is a claim of full vocalization or an independently reviewed edition. The adapted glossary retains the attribution and CC BY-NC-SA 4.0 terms in licenses/Credits.txt.
+
+`src/tashkeel.json` uses each occurrence's surah, ayah and first word position as its key. Each value contains the source form (or null) followed by an optional guided form. If a form differs from the original in anything except Arabic marks, the app ignores it. Run `node --test` after glossary edits.
 
 ## Fonts and fallback
 
