@@ -61,3 +61,14 @@ test('Right advances, left returns, brief or vertical gestures do neither',()=>{
   assert.equal(swipeStep(25,1),0);
   assert.equal(swipeStep(66,110),0);
 });
+test('Page turns distinguish a flick from a slow partial drag',()=>{
+  for(const sign of [-1,1]){
+    assert.equal(swipeStep(sign*40,1,390,60),sign);
+    assert.equal(swipeStep(sign*40,1,390,400),0);
+    assert.equal(swipeStep(sign*28,0,390,40),0);
+    assert.equal(swipeStep(sign*60,60,390,60),0);
+    assert.equal(swipeStep(sign*78,10,390,900),sign);
+    assert.equal(swipeStep(sign*78,10,820,900),0);
+    assert.equal(swipeStep(sign*135,10,1024,900),sign);
+  }
+});
