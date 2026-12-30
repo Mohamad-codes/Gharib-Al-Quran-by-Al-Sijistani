@@ -6,7 +6,9 @@ import { StatusBar } from 'expo-status-bar';
 import { papers } from './src/papers';
 import Reader from './src/Reader';
 
-const storageKey = 'bayan-reader-v1';
+const storageKey = 'gharib-al-quran-al-sijistani-reader-v1';
+// Keep bookmarks and preferences from the previous release.
+const previousStorageKey = 'bayan-reader-v1';
 
 function Shell() {
   const [initial, setInitial] = useState(null);
@@ -18,12 +20,14 @@ function Shell() {
 
   useEffect(() => {
     let alive = true;
-    AsyncStorage.getItem(storageKey).then(value => {
-      if (!alive) return;
-      const saved = value ? JSON.parse(value) : {};
-      setTone(saved?.dark ? 'night' : saved?.paper || 'ivory');
-      setInitial(saved || {});
-    }).catch(() => { if (alive) setInitial({}); });
+    AsyncStorage.getItem(storageKey)
+      .then(value => value ?? AsyncStorage.getItem(previousStorageKey))
+      .then(value => {
+        if (!alive) return;
+        const saved = value ? JSON.parse(value) : {};
+        setTone(saved?.dark ? 'night' : saved?.paper || 'ivory');
+        setInitial(saved || {});
+      }).catch(() => { if (alive) setInitial({}); });
     const handle = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!opened.current && !hidden.current) return false;
       setDismiss(x => x + 1);

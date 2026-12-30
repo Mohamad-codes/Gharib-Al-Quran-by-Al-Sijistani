@@ -1,10 +1,14 @@
-# Bayān | بيان
+# غريب القرآن للسجستاني
 
 A React reader for Expo SDK 58. The interface is in English and the Quran and explanations are in Arabic. The text, fonts, line layout and glossary are bundled. Only the links to the original book need the internet after installation.
 
-## Run
+## Standalone reader
 
-If you already run Bayān on SDK 58, stop Metro with Ctrl+C, extract this archive over the existing project files and restart with `npx expo start --clear`. Keep your installed node_modules. No new dependencies are needed. The reader automatically converts existing page bookmarks to verse references.
+Download [غريب-القرآن-للسجستاني.html](./غريب-القرآن-للسجستاني.html) and open the saved file in your browser. The Quran, glossary and fonts work offline. No installation is required. The browser saves reading preferences locally. A new filename or location may start a separate reading history.
+
+## Run with Expo
+
+If you already run the reader on SDK 58, stop Metro with Ctrl+C, extract this archive over the existing project files and restart with `npx expo start --clear`. Keep your installed node_modules. No new dependencies are needed. The reader automatically converts existing page bookmarks to verse references.
 
 For a fresh copy, install Node.js 22.13 or a newer supported LTS version. Open a terminal in the folder containing package.json, then run
 
@@ -14,7 +18,7 @@ npm test
 npx expo start --clear
 ```
 
-Open the development server from a compatible Expo Go client or development build. Press **w** for the web version. You can run `node --test` without installing dependencies. Expo uses a React DOM component for Arabic typography on Android, iOS and web. The native shell handles storage, safe areas, source links and the Android back button. The separately supplied offline HTML uses the same reader with React 18 and browser storage.
+Open the development server from a compatible Expo Go client or development build. Press **w** for the web version. You can run `node --test` without installing dependencies. Expo uses a React DOM component for Arabic typography on Android, iOS and web. The native shell handles storage, safe areas, source links and the Android back button. The included standalone HTML uses the same reader with React 18 and browser storage.
 
 ## Read
 
