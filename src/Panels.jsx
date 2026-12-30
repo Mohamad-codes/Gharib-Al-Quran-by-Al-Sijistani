@@ -129,7 +129,7 @@ export function Options({prefs,change,onSource,quran,chooseEdition}) {
       {highlights.map(([id,label])=><button key={id} aria-pressed={prefs.hint===id} onClick={()=>change({hint:id})}>{label}</button>)}
     </div>
     <Tashkeel prefs={prefs} change={change}/>
-    <h3>About Bayān</h3>
+    <h3>About <bdi dir="rtl" lang="ar">غريب القرآن للسجستاني</bdi></h3>
     <p>Choose the 1405, 1422 or 1439 AH Madinah page layout. Each uses the same Quran.com text, your chosen font and the same verse references. Swipe right to advance and left to go back.</p>
     <p>Tap the page to hide or restore the reading controls. Tap a word with a linked meaning for its Arabic explanation from Abū Bakr al-Sijistānī’s <i>Gharīb al-Qurʾān</i>, edited by Muḥammad Adīb ʿAbd al-Wāḥid Jamrān. Each passage links to its printed page on Shamela.</p>
     <p>The {entries.length.toLocaleString('en-US')} entries are a selection. The index combines manual checks and automated matches. Some excerpts are abridged or lightly punctuated. Check the original for the full context.</p>
